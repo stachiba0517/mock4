@@ -10,6 +10,9 @@ declare global {
 }
 
 const GA_ID = import.meta.env.VITE_GA_ID;
+// 同じ測定IDを mock1 などと共有しているので、CRM の画面と操作に目印を付けて区別する
+const APP = 'crm';
+const APP_TITLE = '顧客管理';
 
 export function initAnalytics() {
   if (!GA_ID || window.gtag) return;
@@ -32,12 +35,13 @@ export function initAnalytics() {
 
 export function trackPage(id: string, title: string) {
   window.gtag?.('event', 'page_view', {
-    page_title: title,
-    page_location: `${window.location.origin}/${id}`,
-    page_path: `/${id}`
+    page_title: `${APP_TITLE} - ${title}`,
+    page_location: `${window.location.origin}/${APP}/${id}`,
+    page_path: `/${APP}/${id}`,
+    app: APP
   });
 }
 
 export function trackEvent(name: string, params?: { [key: string]: string }) {
-  window.gtag?.('event', name, params);
+  window.gtag?.('event', name, { ...params, app: APP });
 }
