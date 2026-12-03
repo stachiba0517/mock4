@@ -3,16 +3,17 @@
 :root {
   --ink: #1d2b2a;
   --muted: #66706f;
-  --line: #e3e1db;
-  --bg: #f4f3ef;
-  --brand: #c2410c;
-  --accent: #c2410c;
-  --accent-soft: #fff1e7;
-  --accent-text: #9a3412;
-  --slate: #3f5f7f;
+  --line: #e1e3ea;
+  --bg: #f3f4f7;
+  --brand: #312e81;
+  --accent: #4338ca;
+  --accent-soft: #eef0fe;
+  --accent-text: #3730a3;
+  --amber: #b45309;
+  --amber-fill: #f0a43a;
   --danger: #b42318;
   --success: #15803d;
-  --track: #e9e7e1;
+  --track: #e6e8ee;
   --radius: 6px;
 }
 
@@ -117,7 +118,7 @@ a {
 }
 
 .sidebar button:hover {
-  background: #faf6f2;
+  background: #f6f7fb;
 }
 
 .sidebar button.active {
@@ -133,11 +134,6 @@ a {
   min-width: 0;
   overflow: auto;
   padding: 20px 28px 32px;
-}
-
-.page {
-  max-width: 1400px;
-  margin: 0 auto;
 }
 
 .page h2 {
@@ -224,8 +220,8 @@ button {
 }
 
 button:hover {
-  background: #faf9f6;
-  border-color: #cfccc4;
+  background: #f8f9fb;
+  border-color: #c8ccd6;
 }
 
 button.primary {
@@ -367,7 +363,7 @@ input[type='checkbox'] {
 .kpi-red { --tone: var(--danger); }
 .kpi-green { --tone: var(--success); }
 .kpi-accent { --tone: var(--accent); }
-.kpi-slate { --tone: var(--slate); }
+.kpi-amber { --tone: var(--amber); }
 
 .kpi-label {
   font-size: 12px;
@@ -513,7 +509,7 @@ input[type='checkbox'] {
   border: 1px solid var(--line);
   border-radius: 4px;
   color: var(--muted);
-  background: #faf9f6;
+  background: #f8f9fb;
 }
 
 /* やること */
@@ -628,7 +624,7 @@ input[type='checkbox'] {
 .bar span {
   display: block;
   height: 100%;
-  background: var(--slate);
+  background: var(--amber-fill);
 }
 
 .bar-value {
@@ -682,9 +678,9 @@ input[type='checkbox'] {
 }
 
 .column {
-  min-height: 320px;
+  min-height: calc(100vh - 170px);
   padding: 10px 8px;
-  background: #ebe9e3;
+  background: #e8eaf0;
   border: 2px solid transparent;
   border-radius: var(--radius);
 }
@@ -735,7 +731,7 @@ input[type='checkbox'] {
   padding: 8px 10px;
   background: #fff;
   border: 1px solid var(--line);
-  border-left: 3px solid var(--slate);
+  border-left: 3px solid var(--accent);
   border-radius: 5px;
   cursor: grab;
 }
@@ -819,7 +815,7 @@ input[type='checkbox'] {
 }
 
 .table th {
-  background: #faf9f6;
+  background: #f8f9fb;
   font-weight: 600;
   font-size: 12px;
   color: var(--muted);
@@ -831,12 +827,12 @@ input[type='checkbox'] {
 }
 
 .table tbody tr:hover td {
-  background: #fbfaf7;
+  background: #f9fafc;
 }
 
 .table tfoot td {
   font-weight: 700;
-  background: #f6f5f1;
+  background: #f2f3f8;
   border-top: 1px solid var(--line);
   border-bottom: none;
 }
@@ -910,7 +906,7 @@ input[type='checkbox'] {
 .pill-orange { background: #fdeed8; color: #9a4a07; }
 .pill-red { background: #fde4e1; color: #a32b1f; }
 .pill-purple { background: #ece6f9; color: #5b3a9c; }
-.pill-gray { background: #eceae5; color: #4b5150; }
+.pill-gray { background: #eceef2; color: #4b5150; }
 
 /* ピボット */
 .pivot-controls {
@@ -952,7 +948,7 @@ input[type='checkbox'] {
 
 .table.pivot .total {
   font-weight: 700;
-  background: #f6f5f1;
+  background: #f2f3f8;
 }
 
 /* フォーム */
@@ -1016,7 +1012,7 @@ input[type='checkbox'] {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(30, 25, 22, 0.35);
+  background: rgba(20, 22, 45, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1056,7 +1052,7 @@ input[type='checkbox'] {
   padding: 6px 4px;
   font-size: 12px;
   font-weight: 600;
-  background: #faf9f6;
+  background: #f8f9fb;
   color: var(--muted);
   border-bottom: 1px solid var(--line);
 }
@@ -1078,12 +1074,12 @@ input[type='checkbox'] {
 }
 
 .calendar td.other {
-  background: #faf9f6;
+  background: #f8f9fb;
   color: var(--muted);
 }
 
 .calendar td.today {
-  background: #fff7f0;
+  background: #f5f6fe;
 }
 
 .calendar td.today .day {
@@ -1118,12 +1114,12 @@ input[type='checkbox'] {
 }
 
 .cal-event:hover {
-  background: #ffe3cf;
+  background: #e0e3fc;
 }
 
 .cal-event.done {
   border-left-color: #a8aba7;
-  background: #eceae5;
+  background: #eceef2;
   color: #4b5150;
 }
 

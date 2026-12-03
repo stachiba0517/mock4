@@ -10,7 +10,7 @@ import {
 type Scope = 'me' | 'team';
 
 function Kpi({ tone, label, value, unit, sub, onClick }: {
-  tone: 'red' | 'green' | 'accent' | 'slate';
+  tone: 'red' | 'green' | 'accent' | 'amber';
   label: string;
   value: string | number;
   unit?: string;
@@ -104,7 +104,7 @@ export default function Home({ store }: { store: Store }) {
           onClick={() => go('reports')}
         />
         <Kpi
-          tone="slate"
+          tone="amber"
           label="商談中の金額"
           value={yen(openTotal)}
           sub={`${openDeals.length} 件・予定日超過 ${overdueDeals.length} 件`}
