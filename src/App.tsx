@@ -102,7 +102,7 @@ function App() {
   return (
     <div className="app">
       <header className="header">
-        <h1>顧客管理</h1>
+        <h1>営業支援システム</h1>
         <div className="user-menu-container">
           <button className="user-button" onClick={() => setIsUserMenuOpen(v => !v)}>
             {LOGIN_USER} ▾

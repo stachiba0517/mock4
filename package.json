@@ -1,7 +1,7 @@
 {
-  "name": "crm-system",
+  "name": "sales-support-system",
   "version": "1.0.0",
-  "description": "顧客管理システム（モック）",
+  "description": "営業支援システム（モック）",
   "private": true,
   "type": "module",
   "engines": {

@@ -10,9 +10,9 @@ declare global {
 }
 
 const GA_ID = import.meta.env.VITE_GA_ID;
-// 同じ測定IDを mock1 などと共有しているので、CRM の画面と操作に目印を付けて区別する
-const APP = 'crm';
-const APP_TITLE = '顧客管理';
+// 同じ測定IDを mock1 などと共有しているので、営業支援システムの画面と操作に目印を付けて区別する
+const APP = 'sfa';
+const APP_TITLE = '営業支援';
 
 export function initAnalytics() {
   if (!GA_ID || window.gtag) return;
