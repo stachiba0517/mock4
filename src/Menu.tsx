@@ -13,12 +13,16 @@ export const menuItems: { id: ActiveTab; label: string }[] = [
 
 export default function Menu({ activeTab, onSelect }: { activeTab: ActiveTab; onSelect: (tab: ActiveTab) => void }) {
   return (
-    <nav className="tabs">
-      {menuItems.map(item => (
-        <button key={item.id} className={activeTab === item.id ? 'active' : ''} onClick={() => onSelect(item.id)}>
-          {item.label}
-        </button>
-      ))}
+    <nav className="sidebar">
+      <ul>
+        {menuItems.map(item => (
+          <li key={item.id}>
+            <button className={activeTab === item.id ? 'active' : ''} onClick={() => onSelect(item.id)}>
+              {item.label}
+            </button>
+          </li>
+        ))}
+      </ul>
     </nav>
   );
 }

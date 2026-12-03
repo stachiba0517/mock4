@@ -5,12 +5,11 @@
   --muted: #66706f;
   --line: #e3e1db;
   --bg: #f4f3ef;
-  --brand: #134e4a;
-  --accent: #0f766e;
-  --accent-soft: #e2f1ee;
-  --accent-text: #0b5a53;
-  --amber: #d97706;
-  --amber-line: #f5b13d;
+  --brand: #c2410c;
+  --accent: #c2410c;
+  --accent-soft: #fff1e7;
+  --accent-text: #9a3412;
+  --slate: #3f5f7f;
   --danger: #b42318;
   --success: #15803d;
   --track: #e9e7e1;
@@ -34,7 +33,7 @@ a {
   padding: 0 20px;
   display: flex;
   align-items: center;
-  gap: 24px;
+  justify-content: space-between;
   background: var(--brand);
   color: #fff;
 }
@@ -45,35 +44,6 @@ a {
   font-weight: 700;
   letter-spacing: 0.04em;
   white-space: nowrap;
-}
-
-.tabs {
-  flex: 1;
-  display: flex;
-  align-self: stretch;
-  min-width: 0;
-}
-
-.tabs button {
-  padding: 0 13px;
-  border: none;
-  border-bottom: 3px solid transparent;
-  border-radius: 0;
-  background: none;
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 14px;
-  white-space: nowrap;
-}
-
-.tabs button:hover {
-  background: none;
-  color: #fff;
-}
-
-.tabs button.active {
-  color: #fff;
-  font-weight: 600;
-  border-bottom-color: var(--amber-line);
 }
 
 .user-menu-container {
@@ -88,7 +58,7 @@ a {
 }
 
 .user-button:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.15);
 }
 
 .user-menu {
@@ -113,10 +83,54 @@ a {
   padding: 8px 12px;
 }
 
+/* 左メニューと本文 */
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.sidebar {
+  width: 128px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  background: #fff;
+  border-right: 1px solid var(--line);
+}
+
+.sidebar ul {
+  list-style: none;
+  margin: 0;
+  padding: 12px 0;
+}
+
+.sidebar button {
+  width: 100%;
+  padding: 10px 16px;
+  border: none;
+  border-left: 4px solid transparent;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.sidebar button:hover {
+  background: #faf6f2;
+}
+
+.sidebar button.active {
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
 /* 本文 */
 .main {
   flex: 1;
-  min-height: 0;
+  min-width: 0;
   overflow: auto;
   padding: 20px 28px 32px;
 }
@@ -303,8 +317,8 @@ input[type='checkbox'] {
 }
 
 .segmented button.active {
-  background: var(--brand);
-  border-color: var(--brand);
+  background: var(--accent-text);
+  border-color: var(--accent-text);
   color: #fff;
 }
 
@@ -352,8 +366,8 @@ input[type='checkbox'] {
 
 .kpi-red { --tone: var(--danger); }
 .kpi-green { --tone: var(--success); }
-.kpi-teal { --tone: var(--accent); }
-.kpi-amber { --tone: var(--amber); }
+.kpi-accent { --tone: var(--accent); }
+.kpi-slate { --tone: var(--slate); }
 
 .kpi-label {
   font-size: 12px;
@@ -545,7 +559,7 @@ input[type='checkbox'] {
 }
 
 .due.today {
-  color: var(--amber);
+  color: var(--accent);
   font-weight: 700;
 }
 
@@ -614,7 +628,7 @@ input[type='checkbox'] {
 .bar span {
   display: block;
   height: 100%;
-  background: var(--amber);
+  background: var(--slate);
 }
 
 .bar-value {
@@ -721,7 +735,7 @@ input[type='checkbox'] {
   padding: 8px 10px;
   background: #fff;
   border: 1px solid var(--line);
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--slate);
   border-radius: 5px;
   cursor: grab;
 }
@@ -1002,7 +1016,7 @@ input[type='checkbox'] {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(20, 30, 29, 0.35);
+  background: rgba(30, 25, 22, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1069,7 +1083,7 @@ input[type='checkbox'] {
 }
 
 .calendar td.today {
-  background: #f1f8f6;
+  background: #fff7f0;
 }
 
 .calendar td.today .day {
@@ -1104,7 +1118,7 @@ input[type='checkbox'] {
 }
 
 .cal-event:hover {
-  background: #d3ebe6;
+  background: #ffe3cf;
 }
 
 .cal-event.done {
@@ -1114,9 +1128,15 @@ input[type='checkbox'] {
 }
 
 /* 狭い画面 */
-@media (max-width: 1180px) {
-  .tabs button {
-    padding: 0 9px;
+@media (max-width: 1200px) {
+  .main {
+    padding: 20px 20px 32px;
+  }
+
+  .table th,
+  .table td {
+    padding-left: 8px;
+    padding-right: 8px;
   }
 }
 

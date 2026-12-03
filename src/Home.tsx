@@ -10,7 +10,7 @@ import {
 type Scope = 'me' | 'team';
 
 function Kpi({ tone, label, value, unit, sub, onClick }: {
-  tone: 'red' | 'green' | 'teal' | 'amber';
+  tone: 'red' | 'green' | 'accent' | 'slate';
   label: string;
   value: string | number;
   unit?: string;
@@ -97,14 +97,14 @@ export default function Home({ store }: { store: Store }) {
 
       <div className="kpis">
         <Kpi
-          tone={actualTotal >= targetTotal ? 'green' : 'teal'}
+          tone={actualTotal >= targetTotal ? 'green' : 'accent'}
           label="今月の受注"
           value={yen(actualTotal)}
           sub={`目標 ${yen(targetTotal)}・達成 ${pct(actualTotal, targetTotal)}`}
           onClick={() => go('reports')}
         />
         <Kpi
-          tone="amber"
+          tone="slate"
           label="商談中の金額"
           value={yen(openTotal)}
           sub={`${openDeals.length} 件・予定日超過 ${overdueDeals.length} 件`}

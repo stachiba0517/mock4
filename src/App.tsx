@@ -103,7 +103,6 @@ function App() {
     <div className="app">
       <header className="header">
         <h1>顧客管理</h1>
-        <Menu activeTab={route.tab} onSelect={tab => go(tab)} />
         <div className="user-menu-container">
           <button className="user-button" onClick={() => setIsUserMenuOpen(v => !v)}>
             {LOGIN_USER} ▾
@@ -118,20 +117,24 @@ function App() {
         </div>
       </header>
 
-      <main className="main" ref={mainRef}>
-        {route.tab === 'home' && <Home store={store} />}
-        {route.tab === 'customers' && (
-          detailCustomer
-            ? <CustomerDetail store={store} customer={detailCustomer} />
-            : <CustomerList key={route.sub || ''} store={store} preset={route.sub} />
-        )}
-        {route.tab === 'deals' && <Deals key={route.sub || ''} store={store} preset={route.sub} />}
-        {route.tab === 'activities' && <Activities store={store} />}
-        {route.tab === 'tasks' && <Tasks key={route.sub || ''} store={store} preset={route.sub} />}
-        {route.tab === 'schedule' && <Schedule store={store} />}
-        {route.tab === 'daily' && <DailyReport store={store} />}
-        {route.tab === 'reports' && <Reports store={store} />}
-      </main>
+      <div className="body">
+        <Menu activeTab={route.tab} onSelect={tab => go(tab)} />
+
+        <main className="main" ref={mainRef}>
+          {route.tab === 'home' && <Home store={store} />}
+          {route.tab === 'customers' && (
+            detailCustomer
+              ? <CustomerDetail store={store} customer={detailCustomer} />
+              : <CustomerList key={route.sub || ''} store={store} preset={route.sub} />
+          )}
+          {route.tab === 'deals' && <Deals key={route.sub || ''} store={store} preset={route.sub} />}
+          {route.tab === 'activities' && <Activities store={store} />}
+          {route.tab === 'tasks' && <Tasks key={route.sub || ''} store={store} preset={route.sub} />}
+          {route.tab === 'schedule' && <Schedule store={store} />}
+          {route.tab === 'daily' && <DailyReport store={store} />}
+          {route.tab === 'reports' && <Reports store={store} />}
+        </main>
+      </div>
 
       {form && (
         <FormModal
