@@ -1,6 +1,6 @@
 {
-  "short_name": "セキュアモックAPI",
-  "name": "AWS Amplify セキュアモックAPIアプリケーション",
+  "short_name": "顧客管理",
+  "name": "顧客管理システム",
   "icons": [
     {
       "src": "favicon.ico",
@@ -10,6 +10,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#000000",
+  "theme_color": "#2563a8",
   "background_color": "#ffffff"
 }
