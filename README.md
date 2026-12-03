@@ -79,6 +79,6 @@ GitHub の `main` に push すると Amplify が自動でビルド・公開し�
 
 ## Google アナリティクス
 
-- 測定IDは `.env.production` の `VITE_GA_ID` に書きます（今は空なので送信しません）。本番ビルドのときだけ読み込まれ、`npm start` では送信しません。
+- 測定IDは `.env.production` の `VITE_GA_ID` に書いてあります（mock1 と同じ ID）。本番ビルドのときだけ読み込まれ、`npm start` では送信しません。
 - 送るのは画面名（page_view）と操作の種類（`csv_export`、`register`）だけです。顧客名・担当者名・金額は送りません。
 - 実装は `src/analytics.ts` です。
