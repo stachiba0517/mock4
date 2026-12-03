@@ -9,6 +9,13 @@ export const LOGIN_USER = '佐藤 花子';
 
 export const staffList = ['佐藤 花子', '鈴木 一郎', '田村 正樹'];
 
+// 担当ごとの月間受注目標（モック。基準日の月のもの）
+export const monthlyTargets: { [staff: string]: number } = {
+  '佐藤 花子': 3000000,
+  '鈴木 一郎': 5000000,
+  '田村 正樹': 3000000
+};
+
 // ---------- 型 ----------
 
 export type CustomerStatus = '見込み' | '商談中' | '契約中' | '休眠';
@@ -125,6 +132,7 @@ export const initialDeals: Deal[] = [
   { id: 9, customerId: 7, title: '予約管理の導入', product: '導入支援', stage: 'ヒアリング', probability: 30, amount: 900000, closeDate: '2024-04-30', staff: '佐藤 花子', nextAction: '院内検討の結果確認', notes: '' },
   { id: 10, customerId: 4, title: '保守契約の延長', product: '保守', stage: '受注', probability: 100, amount: 1200000, closeDate: '2024-03-04', staff: '田村 正樹', nextAction: '', notes: '' },
   { id: 11, customerId: 8, title: '物流拠点への展開', product: '導入支援', stage: '受注', probability: 100, amount: 3600000, closeDate: '2024-02-15', staff: '鈴木 一郎', nextAction: '', notes: '' },
+  { id: 13, customerId: 1, title: '業務フローの事前調査', product: '導入支援', stage: '受注', probability: 100, amount: 800000, closeDate: '2024-03-06', staff: '佐藤 花子', nextAction: '', notes: '本導入の前段階' },
   { id: 12, customerId: 9, title: '次年度の利用', product: 'ライセンス', stage: '失注', probability: 0, amount: 800000, closeDate: '2024-01-31', staff: '田村 正樹', nextAction: '', notes: '予算削減のため' }
 ];
 

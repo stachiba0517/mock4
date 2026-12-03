@@ -1,283 +1,301 @@
-import React from 'react';
+import { useState } from 'react';
 import Pill from './Pill';
 import { Store } from './store';
 import {
-  BASE_DATE, FOLLOW_DAYS, openStages, addDays, daysBetween, shortDate, weekdayOf, yen, pct,
+  BASE_DATE, FOLLOW_DAYS, LOGIN_USER, staffList, monthlyTargets, openStages,
+  addDays, daysBetween, shortDate, weekdayOf, yen, pct,
   isOpenDeal, isOverdueDeal, isOverdueTask, followStatus, buildFacts
 } from './data';
 
-// ホームの1行：左に大きな数字、右にその中身
-function KpiRow({ tone, label, value, unit, sub, onClick, children }: {
-  tone: 'red' | 'green' | 'blue' | 'gray';
+type Scope = 'me' | 'team';
+
+function Kpi({ tone, label, value, unit, sub, onClick }: {
+  tone: 'red' | 'green' | 'teal' | 'amber';
   label: string;
-  value: React.ReactNode;
+  value: string | number;
   unit?: string;
   sub?: string;
-  onClick?: () => void;
-  children: React.ReactNode;
+  onClick: () => void;
 }) {
   return (
-    <section className={`kpi-row kpi-${tone}`}>
-      <button className="kpi-card" onClick={onClick}>
-        <span className="kpi-label">{label}</span>
-        <span className="kpi-value">{value}{unit && <small>{unit}</small>}</span>
-        {sub && <span className="kpi-sub">{sub}</span>}
-      </button>
-      <div className="kpi-body">{children}</div>
-    </section>
+    <button className={`kpi kpi-${tone}`} onClick={onClick}>
+      <span className="kpi-label">{label}</span>
+      <span className="kpi-value">{value}{unit && <small>{unit}</small>}</span>
+      {sub && <span className="kpi-sub">{sub}</span>}
+    </button>
   );
 }
 
-const stageColors = ['#a9c6ea', '#7eaadf', '#4f87cc', '#2563a8', '#173f6e'];
+const [baseY, baseM, baseD] = BASE_DATE.split('-').map(Number);
 
 export default function Home({ store }: { store: Store }) {
   const { customers, deals, activities, tasks, events, customerName, openForm, completeTask, go } = store;
+  const [scope, setScope] = useState<Scope>('me');
+  const mine = (staff: string) => scope === 'team' || staff === LOGIN_USER;
 
-  // 期限切れタスク（古い順）
-  const overdueTasks = tasks.filter(isOverdueTask).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  // 今日の予定
+  const todayEvents = events
+    .filter(e => e.date === BASE_DATE && e.status !== '中止' && mine(e.staff))
+    .sort((a, b) => a.start.localeCompare(b.start));
+  const weekEnd = addDays(BASE_DATE, 6);
+  const laterEvents = events
+    .filter(e => e.date > BASE_DATE && e.date <= weekEnd && e.status === '予定' && mine(e.staff))
+    .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
 
-  // フォロー切れの顧客（間が空いている順）
+  // やること：期限切れ・今日・7日以内の未完了タスク
+  const openTasks = tasks
+    .filter(t => t.status !== '完了' && t.dueDate <= weekEnd && mine(t.staff))
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  const overdueTasks = openTasks.filter(isOverdueTask);
+
+  // フォローが必要な顧客
   const follow = customers
+    .filter(c => mine(c.staff))
     .map(c => followStatus(c, activities, events))
     .filter(f => f.needsFollow)
     .sort((a, b) => (b.daysSince ?? 9999) - (a.daysSince ?? 9999));
 
-  // 完了予定日を過ぎた案件
-  const overdueDeals = deals.filter(isOverdueDeal).sort((a, b) => a.closeDate.localeCompare(b.closeDate));
-
-  // 商談中の金額（ステージ別）
-  const openDeals = deals.filter(isOpenDeal);
+  // 案件
+  const myDeals = deals.filter(d => mine(d.staff));
+  const openDeals = myDeals.filter(isOpenDeal);
   const openTotal = openDeals.reduce((s, d) => s + d.amount, 0);
+  const overdueDeals = myDeals.filter(isOverdueDeal).sort((a, b) => a.closeDate.localeCompare(b.closeDate));
   const byStage = openStages.map(stage => {
     const rows = openDeals.filter(d => d.stage === stage);
     return { stage, count: rows.length, amount: rows.reduce((s, d) => s + d.amount, 0) };
   });
-  const thisMonth = BASE_DATE.slice(0, 7);
-  const monthOrders = buildFacts(customers, deals).filter(f => f.month === thisMonth);
-  const monthOrderTotal = monthOrders.reduce((s, f) => s + f.amount, 0);
+  const maxStage = Math.max(1, ...byStage.map(s => s.amount));
 
-  // 今週の予定（基準日から7日間）
-  const weekEnd = addDays(BASE_DATE, 6);
-  const weekEvents = events
-    .filter(e => e.status === '予定' && e.date >= BASE_DATE && e.date <= weekEnd)
-    .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  // 今月の受注と目標
+  const thisMonth = BASE_DATE.slice(0, 7);
+  const monthFacts = buildFacts(customers, deals).filter(f => f.month === thisMonth);
+  const targetRows = staffList.filter(s => mine(s)).map(staff => {
+    const actual = monthFacts.filter(f => f.staff === staff).reduce((s, f) => s + f.amount, 0);
+    return { staff, actual, target: monthlyTargets[staff] || 0 };
+  });
+  const actualTotal = targetRows.reduce((s, r) => s + r.actual, 0);
+  const targetTotal = targetRows.reduce((s, r) => s + r.target, 0);
+  const daysInMonth = new Date(baseY, baseM, 0).getDate();
+
+  const recordAfter = (e: typeof todayEvents[number]) => openForm({
+    kind: 'activity',
+    value: { customerId: e.customerId || 0, staff: e.staff, date: e.date, time: e.start, type: e.type === '電話' ? '電話' : e.type === '会議' ? '会議' : '訪問', subject: e.title }
+  });
 
   return (
     <div className="page">
       <div className="page-head">
-        <h2>ホーム</h2>
-        <span className="note">基準日 {BASE_DATE}（{weekdayOf(BASE_DATE)}）</span>
+        <div>
+          <h2>{baseM}月{baseD}日（{weekdayOf(BASE_DATE)}）</h2>
+          <span className="note">{scope === 'me' ? `${LOGIN_USER} の担当分` : 'チーム全体'}</span>
+        </div>
+        <div className="segmented">
+          <button className={scope === 'me' ? 'active' : ''} onClick={() => setScope('me')}>自分</button>
+          <button className={scope === 'team' ? 'active' : ''} onClick={() => setScope('team')}>チーム</button>
+        </div>
       </div>
 
-      <KpiRow
-        tone={overdueTasks.length > 0 ? 'red' : 'green'}
-        label="期限切れのタスク"
-        value={overdueTasks.length}
-        unit="件"
-        sub={`今日が期限 ${tasks.filter(t => t.status !== '完了' && t.dueDate === BASE_DATE).length} 件`}
-        onClick={() => go('tasks/overdue')}
-      >
-        <table className="table">
-          <thead>
-            <tr>
-              <th>期限</th>
-              <th className="num">超過</th>
-              <th>タスク</th>
-              <th>顧客</th>
-              <th>担当</th>
-              <th>状態</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {overdueTasks.map(t => (
-              <tr key={t.id}>
-                <td>{shortDate(t.dueDate)}</td>
-                <td className="num minus strong">{daysBetween(t.dueDate, BASE_DATE)}日</td>
-                <td className="wrap strong">{t.title}</td>
-                <td className="wrap">{t.customerId ? customerName(t.customerId) : '—'}</td>
-                <td>{t.staff}</td>
-                <td><Pill label={t.status} /></td>
-                <td className="actions">
-                  <button className="link" onClick={() => completeTask(t.id)}>完了にする</button>
-                  <button className="link" onClick={() => openForm({ kind: 'task', value: t })}>開く</button>
-                </td>
-              </tr>
-            ))}
-            {overdueTasks.length === 0 && (
-              <tr><td colSpan={7} className="empty">期限切れのタスクはありません</td></tr>
-            )}
-          </tbody>
-        </table>
-      </KpiRow>
+      <div className="kpis">
+        <Kpi
+          tone={actualTotal >= targetTotal ? 'green' : 'teal'}
+          label="今月の受注"
+          value={yen(actualTotal)}
+          sub={`目標 ${yen(targetTotal)}・達成 ${pct(actualTotal, targetTotal)}`}
+          onClick={() => go('reports')}
+        />
+        <Kpi
+          tone="amber"
+          label="商談中の金額"
+          value={yen(openTotal)}
+          sub={`${openDeals.length} 件・予定日超過 ${overdueDeals.length} 件`}
+          onClick={() => go('deals')}
+        />
+        <Kpi
+          tone={overdueTasks.length > 0 ? 'red' : 'green'}
+          label="期限切れのタスク"
+          value={overdueTasks.length}
+          unit="件"
+          sub={`今日が期限 ${openTasks.filter(t => t.dueDate === BASE_DATE).length} 件`}
+          onClick={() => go('tasks/overdue')}
+        />
+        <Kpi
+          tone={follow.length > 0 ? 'red' : 'green'}
+          label="フォローが必要な顧客"
+          value={follow.length}
+          unit="社"
+          sub={`最終接触から${FOLLOW_DAYS}日以上・予定なし`}
+          onClick={() => go('customers/follow')}
+        />
+      </div>
 
-      <KpiRow
-        tone={follow.length > 0 ? 'red' : 'green'}
-        label="フォローが途切れた顧客"
-        value={follow.length}
-        unit="社"
-        sub={`最終接触から${FOLLOW_DAYS}日以上・予定なし`}
-        onClick={() => go('customers/follow')}
-      >
-        <table className="table">
-          <thead>
-            <tr>
-              <th>最終接触</th>
-              <th className="num">経過</th>
-              <th>顧客</th>
-              <th>先方担当</th>
-              <th>電話</th>
-              <th>状態</th>
-              <th>担当営業</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {follow.map(f => (
-              <tr key={f.customer.id}>
-                <td>{f.lastContact || '—'}</td>
-                <td className="num minus strong">{f.daysSince === null ? '—' : `${f.daysSince}日`}</td>
-                <td className="wrap strong"><button className="link plain" onClick={() => go(`customers/${f.customer.id}`)}>{f.customer.name}</button></td>
-                <td>{f.customer.contact}</td>
-                <td>{f.customer.phone}</td>
-                <td><Pill label={f.customer.status} /></td>
-                <td>{f.customer.staff}</td>
-                <td className="actions">
-                  <button className="link" onClick={() => openForm({ kind: 'activity', value: { customerId: f.customer.id, staff: f.customer.staff, date: BASE_DATE } })}>記録を追加</button>
-                  <button className="link" onClick={() => openForm({ kind: 'event', value: { customerId: f.customer.id, staff: f.customer.staff, title: '訪問', date: addDays(BASE_DATE, 3) } })}>予定を入れる</button>
-                </td>
-              </tr>
-            ))}
-            {follow.length === 0 && (
-              <tr><td colSpan={8} className="empty">フォローが途切れた顧客はありません</td></tr>
+      <div className="home-grid">
+        <div className="home-col">
+          <section className="panel">
+            <div className="panel-head">
+              <h3>今日の予定</h3>
+              <button className="link" onClick={() => openForm({ kind: 'event', value: { date: BASE_DATE } })}>予定を追加</button>
+            </div>
+            <ul className="timeline">
+              {todayEvents.map(e => (
+                <li key={e.id} className={e.status === '完了' ? 'done' : ''}>
+                  <div className="tl-time">{e.start}<span>{e.end}</span></div>
+                  <div className="tl-body">
+                    <div className="tl-title">
+                      <span className="tag">{e.type}</span>
+                      {e.customerId
+                        ? <button className="link plain strong" onClick={() => go(`customers/${e.customerId}`)}>{customerName(e.customerId)}</button>
+                        : <strong>{e.title}</strong>}
+                    </div>
+                    <div className="tl-sub">
+                      {e.customerId ? e.title : ''}{e.place ? `　${e.place}` : ''}{scope === 'team' ? `　${e.staff}` : ''}
+                    </div>
+                  </div>
+                  <div className="tl-actions">
+                    {e.customerId && <button className="link" onClick={() => recordAfter(e)}>記録する</button>}
+                  </div>
+                </li>
+              ))}
+              {todayEvents.length === 0 && <li className="empty">今日の予定はありません</li>}
+            </ul>
+            {laterEvents.length > 0 && (
+              <>
+                <div className="panel-sub">この先7日間</div>
+                <table className="table compact">
+                  <tbody>
+                    {laterEvents.map(e => (
+                      <tr key={e.id}>
+                        <td>{shortDate(e.date)}（{weekdayOf(e.date)}）{e.start}</td>
+                        <td>{e.type}</td>
+                        <td className="wrap">{e.customerId ? customerName(e.customerId) : e.title}</td>
+                        {scope === 'team' && <td>{e.staff}</td>}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </>
             )}
-          </tbody>
-        </table>
-      </KpiRow>
+          </section>
 
-      <KpiRow
-        tone={overdueDeals.length > 0 ? 'red' : 'green'}
-        label="完了予定日を過ぎた案件"
-        value={overdueDeals.length}
-        unit="件"
-        sub={`合計 ${yen(overdueDeals.reduce((s, d) => s + d.amount, 0))}`}
-        onClick={() => go('deals/overdue')}
-      >
-        <table className="table">
-          <thead>
-            <tr>
-              <th>完了予定</th>
-              <th className="num">超過</th>
-              <th>顧客</th>
-              <th>案件</th>
-              <th>ステージ</th>
-              <th className="num">金額</th>
-              <th>次の行動</th>
-              <th>担当</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {overdueDeals.map(d => (
-              <tr key={d.id}>
-                <td>{shortDate(d.closeDate)}</td>
-                <td className="num minus strong">{daysBetween(d.closeDate, BASE_DATE)}日</td>
-                <td className="wrap strong">{customerName(d.customerId)}</td>
-                <td className="wrap">{d.title}</td>
-                <td><Pill label={d.stage} /></td>
-                <td className="num">{yen(d.amount)}</td>
-                <td className="wrap">{d.nextAction || '—'}</td>
-                <td>{d.staff}</td>
-                <td className="actions">
-                  <button className="link" onClick={() => openForm({ kind: 'deal', value: d })}>開く</button>
-                </td>
-              </tr>
-            ))}
-            {overdueDeals.length === 0 && (
-              <tr><td colSpan={9} className="empty">完了予定日を過ぎた案件はありません</td></tr>
-            )}
-          </tbody>
-        </table>
-      </KpiRow>
+          <section className="panel">
+            <div className="panel-head">
+              <h3>やること</h3>
+              <button className="link" onClick={() => openForm({ kind: 'task', value: { dueDate: BASE_DATE } })}>タスクを追加</button>
+            </div>
+            <ul className="todo">
+              {openTasks.map(t => {
+                const overdue = isOverdueTask(t);
+                return (
+                  <li key={t.id}>
+                    <input type="checkbox" checked={false} onChange={() => completeTask(t.id)} title="完了にする" />
+                    <div className="todo-body">
+                      <button className="link plain strong" onClick={() => openForm({ kind: 'task', value: t })}>{t.title}</button>
+                      <div className="todo-sub">
+                        {t.customerId ? customerName(t.customerId) : '社内'}{scope === 'team' ? `・${t.staff}` : ''}
+                      </div>
+                    </div>
+                    <span className={`due ${overdue ? 'over' : t.dueDate === BASE_DATE ? 'today' : ''}`}>
+                      {overdue ? `${daysBetween(t.dueDate, BASE_DATE)}日超過` : t.dueDate === BASE_DATE ? '今日まで' : `${shortDate(t.dueDate)}まで`}
+                    </span>
+                  </li>
+                );
+              })}
+              {openTasks.length === 0 && <li className="empty">今週のタスクはありません</li>}
+            </ul>
+          </section>
 
-      <KpiRow
-        tone="blue"
-        label="商談中の金額"
-        value={yen(openTotal)}
-        sub={`${openDeals.length} 件・今月の受注 ${yen(monthOrderTotal)}`}
-        onClick={() => go('deals')}
-      >
-        <div className="stack">
-          {byStage.map((s, i) => (
-            <div key={s.stage} className="stack-seg" style={{ width: pct(s.amount, openTotal), background: stageColors[i] }} />
-          ))}
+          {overdueDeals.length > 0 && (
+            <section className="panel">
+              <div className="panel-head">
+                <h3>完了予定日を過ぎた案件</h3>
+                <button className="link" onClick={() => go('deals/overdue')}>すべて見る</button>
+              </div>
+              <table className="table compact">
+                <tbody>
+                  {overdueDeals.map(d => (
+                    <tr key={d.id}>
+                      <td className="wrap">
+                        <div className="strong">{customerName(d.customerId)}</div>
+                        <div className="muted">{d.title}・{d.nextAction || '次の行動未定'}</div>
+                      </td>
+                      <td><Pill label={d.stage} /></td>
+                      <td className="num">{yen(d.amount)}</td>
+                      <td className="num minus strong">{daysBetween(d.closeDate, BASE_DATE)}日超過</td>
+                      <td className="actions"><button className="link" onClick={() => openForm({ kind: 'deal', value: d })}>更新</button></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          )}
         </div>
-        <div className="stack-legend">
-          {byStage.map((s, i) => (
-            <span key={s.stage}><i style={{ background: stageColors[i] }} />{s.stage} {pct(s.amount, openTotal)}</span>
-          ))}
-        </div>
-        <table className="table">
-          <thead>
-            <tr><th>ステージ</th><th className="num">件数</th><th className="num">金額</th><th>構成比</th></tr>
-          </thead>
-          <tbody>
-            {byStage.map(s => (
-              <tr key={s.stage}>
-                <td>{s.stage}</td>
-                <td className="num">{s.count}</td>
-                <td className="num">{yen(s.amount)}</td>
-                <td>
-                  <span className="meter"><span style={{ width: pct(s.amount, openTotal) }} /></span>
-                  {pct(s.amount, openTotal)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr>
-              <td>合計</td>
-              <td className="num">{openDeals.length}</td>
-              <td className="num">{yen(openTotal)}</td>
-              <td></td>
-            </tr>
-          </tfoot>
-        </table>
-      </KpiRow>
 
-      <KpiRow
-        tone="gray"
-        label="今週の予定"
-        value={weekEvents.length}
-        unit="件"
-        sub={`${shortDate(BASE_DATE)}〜${shortDate(weekEnd)}`}
-        onClick={() => go('schedule')}
-      >
-        <table className="table">
-          <thead>
-            <tr><th>日付</th><th>時間</th><th>種類</th><th>顧客</th><th>件名</th><th>場所</th><th>担当</th><th></th></tr>
-          </thead>
-          <tbody>
-            {weekEvents.map(e => (
-              <tr key={e.id}>
-                <td className={e.date === BASE_DATE ? 'strong' : ''}>{shortDate(e.date)}（{weekdayOf(e.date)}）</td>
-                <td>{e.start}〜{e.end}</td>
-                <td>{e.type}</td>
-                <td className="wrap">{e.customerId ? customerName(e.customerId) : '—'}</td>
-                <td className="wrap">{e.title}</td>
-                <td className="wrap">{e.place || '—'}</td>
-                <td>{e.staff}</td>
-                <td className="actions">
-                  <button className="link" onClick={() => openForm({ kind: 'event', value: e })}>開く</button>
-                </td>
-              </tr>
+        <div className="home-col">
+          <section className="panel">
+            <div className="panel-head">
+              <h3>今月の受注と目標</h3>
+              <span className="note">{baseD}/{daysInMonth}日経過</span>
+            </div>
+            {targetRows.map(r => (
+              <div key={r.staff} className="goal">
+                <div className="goal-line">
+                  <span>{scope === 'me' ? '受注' : r.staff}</span>
+                  <span><strong>{yen(r.actual)}</strong> / {yen(r.target)}</span>
+                </div>
+                <div className="progress">
+                  <span style={{ width: pct(Math.min(r.actual, r.target), r.target) }} />
+                  <i style={{ left: pct(baseD, daysInMonth) }} title="月の経過" />
+                </div>
+                <div className="goal-sub">
+                  達成 {pct(r.actual, r.target)}・残り {yen(Math.max(0, r.target - r.actual))}
+                </div>
+              </div>
             ))}
-            {weekEvents.length === 0 && (
-              <tr><td colSpan={8} className="empty">今週の予定はありません</td></tr>
-            )}
-          </tbody>
-        </table>
-      </KpiRow>
+          </section>
+
+          <section className="panel">
+            <div className="panel-head">
+              <h3>商談中の案件</h3>
+              <button className="link" onClick={() => go('deals')}>ボードを開く</button>
+            </div>
+            <div className="bars">
+              {byStage.map(s => (
+                <div key={s.stage} className="bar-row">
+                  <span className="bar-label">{s.stage}</span>
+                  <span className="bar"><span style={{ width: pct(s.amount, maxStage) }} /></span>
+                  <span className="bar-value">{yen(s.amount)}</span>
+                  <span className="bar-count">{s.count}件</span>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="panel">
+            <div className="panel-head">
+              <h3>フォローが必要な顧客</h3>
+              <button className="link" onClick={() => go('customers/follow')}>一覧</button>
+            </div>
+            <ul className="follow">
+              {follow.map(f => (
+                <li key={f.customer.id}>
+                  <div className="follow-body">
+                    <button className="link plain strong" onClick={() => go(`customers/${f.customer.id}`)}>{f.customer.name}</button>
+                    <div className="muted">
+                      {f.customer.contact}・<a href={`tel:${f.customer.phone}`}>{f.customer.phone}</a>
+                      {scope === 'team' ? `・${f.customer.staff}` : ''}
+                    </div>
+                  </div>
+                  <span className="days">{f.daysSince === null ? '接触なし' : `${f.daysSince}日`}</span>
+                  <div className="follow-actions">
+                    <button className="link" onClick={() => openForm({ kind: 'activity', value: { customerId: f.customer.id, staff: f.customer.staff } })}>記録</button>
+                    <button className="link" onClick={() => openForm({ kind: 'event', value: { customerId: f.customer.id, staff: f.customer.staff, title: '訪問', date: addDays(BASE_DATE, 3) } })}>予定</button>
+                  </div>
+                </li>
+              ))}
+              {follow.length === 0 && <li className="empty">フォローが必要な顧客はありません</li>}
+            </ul>
+          </section>
+        </div>
+      </div>
     </div>
   );
 }

@@ -66,6 +66,7 @@ function App() {
     customerName: id => customers.find(c => c.id === id)?.name || '—',
     openForm: setForm,
     completeTask: id => setTasks(list => list.map(t => (t.id === id ? { ...t, status: '完了', completedDate: BASE_DATE } : t))),
+    moveDeal: (id, stage) => setDeals(list => list.map(d => (d.id === id ? { ...d, stage, probability: stage === '受注' ? 100 : stage === '失注' ? 0 : d.probability, closeDate: stage === '受注' || stage === '失注' ? BASE_DATE : d.closeDate } : d))),
     go
   };
 
@@ -101,7 +102,8 @@ function App() {
   return (
     <div className="app">
       <header className="header">
-        <h1>顧客管理システム</h1>
+        <h1>顧客管理</h1>
+        <Menu activeTab={route.tab} onSelect={tab => go(tab)} />
         <div className="user-menu-container">
           <button className="user-button" onClick={() => setIsUserMenuOpen(v => !v)}>
             {LOGIN_USER} ▾
@@ -116,24 +118,20 @@ function App() {
         </div>
       </header>
 
-      <div className="body">
-        <Menu activeTab={route.tab} onSelect={tab => go(tab)} />
-
-        <main className="main" ref={mainRef}>
-          {route.tab === 'home' && <Home store={store} />}
-          {route.tab === 'customers' && (
-            detailCustomer
-              ? <CustomerDetail store={store} customer={detailCustomer} />
-              : <CustomerList key={route.sub || ''} store={store} preset={route.sub} />
-          )}
-          {route.tab === 'deals' && <Deals key={route.sub || ''} store={store} preset={route.sub} />}
-          {route.tab === 'activities' && <Activities store={store} />}
-          {route.tab === 'tasks' && <Tasks key={route.sub || ''} store={store} preset={route.sub} />}
-          {route.tab === 'schedule' && <Schedule store={store} />}
-          {route.tab === 'daily' && <DailyReport store={store} />}
-          {route.tab === 'reports' && <Reports store={store} />}
-        </main>
-      </div>
+      <main className="main" ref={mainRef}>
+        {route.tab === 'home' && <Home store={store} />}
+        {route.tab === 'customers' && (
+          detailCustomer
+            ? <CustomerDetail store={store} customer={detailCustomer} />
+            : <CustomerList key={route.sub || ''} store={store} preset={route.sub} />
+        )}
+        {route.tab === 'deals' && <Deals key={route.sub || ''} store={store} preset={route.sub} />}
+        {route.tab === 'activities' && <Activities store={store} />}
+        {route.tab === 'tasks' && <Tasks key={route.sub || ''} store={store} preset={route.sub} />}
+        {route.tab === 'schedule' && <Schedule store={store} />}
+        {route.tab === 'daily' && <DailyReport store={store} />}
+        {route.tab === 'reports' && <Reports store={store} />}
+      </main>
 
       {form && (
         <FormModal
