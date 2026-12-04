@@ -136,6 +136,15 @@ function App() {
         </main>
       </div>
 
+      {/* スマホでは左のメニューの代わりに、下にタブを出す */}
+      <nav className="tabbar">
+        {menuItems.map(item => (
+          <button key={item.id} className={route.tab === item.id ? 'active' : ''} onClick={() => go(item.id)}>
+            {item.id === 'activities' ? '活動' : item.label}
+          </button>
+        ))}
+      </nav>
+
       {form && (
         <FormModal
           key={JSON.stringify(form)}

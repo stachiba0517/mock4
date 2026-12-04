@@ -39,7 +39,7 @@ export default function Tasks({ store, preset }: { store: Store; preset?: string
         </div>
       </div>
 
-      <table className="table">
+      <table className="table cards">
         <thead>
           <tr>
             <th>期限</th>
@@ -56,20 +56,20 @@ export default function Tasks({ store, preset }: { store: Store; preset?: string
             const overdue = isOverdueTask(t);
             return (
               <tr key={t.id}>
-                <td className={overdue ? 'minus strong' : t.dueDate === BASE_DATE && t.status !== '完了' ? 'strong' : ''}>
+                <td data-label="期限" className={overdue ? 'minus strong' : t.dueDate === BASE_DATE && t.status !== '完了' ? 'strong' : ''}>
                   {shortDate(t.dueDate)}
                   {overdue && `（${daysBetween(t.dueDate, BASE_DATE)}日超過）`}
                   {!overdue && t.dueDate === BASE_DATE && t.status !== '完了' && '（今日）'}
                 </td>
-                <td className="wrap strong">{t.title}</td>
-                <td className="wrap">
+                <td data-label="タスク" className="wrap strong title">{t.title}</td>
+                <td data-label="顧客" className="wrap">
                   {t.customerId
                     ? <button className="link plain" onClick={() => go(`customers/${t.customerId}`)}>{customerName(t.customerId)}</button>
                     : '—'}
                 </td>
-                <td>{t.staff}</td>
-                <td>{t.priority === '高' ? <Pill label="高" /> : t.priority}</td>
-                <td><Pill label={t.status} />{t.completedDate && <span className="muted"> {shortDate(t.completedDate)}</span>}</td>
+                <td data-label="担当">{t.staff}</td>
+                <td data-label="優先度">{t.priority === '高' ? <Pill label="高" /> : t.priority}</td>
+                <td data-label="状態" className="badge"><Pill label={t.status} />{t.completedDate && <span className="muted"> {shortDate(t.completedDate)}</span>}</td>
                 <td className="actions">
                   {t.status !== '完了' && <button className="link" onClick={() => completeTask(t.id)}>完了にする</button>}
                   <button className="link" onClick={() => openForm({ kind: 'task', value: t })}>編集</button>

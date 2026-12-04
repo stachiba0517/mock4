@@ -47,7 +47,7 @@ export default function Activities({ store }: { store: Store }) {
         </div>
       </div>
 
-      <table className="table">
+      <table className="table cards">
         <thead>
           <tr>
             <th>日時</th>
@@ -63,13 +63,13 @@ export default function Activities({ store }: { store: Store }) {
         <tbody>
           {rows.map(a => (
             <tr key={a.id}>
-              <td>{a.date} {a.time}</td>
-              <td>{a.type}</td>
-              <td className="wrap"><button className="link plain" onClick={() => go(`customers/${a.customerId}`)}>{customerName(a.customerId)}</button></td>
-              <td className="wrap strong">{a.subject}</td>
-              <td className="free">{a.summary}</td>
-              <td className="wrap">{a.nextAction || '—'}</td>
-              <td>{a.staff}</td>
+              <td data-label="日時">{a.date} {a.time}</td>
+              <td data-label="種類">{a.type}</td>
+              <td data-label="顧客" className="wrap"><button className="link plain" onClick={() => go(`customers/${a.customerId}`)}>{customerName(a.customerId)}</button></td>
+              <td data-label="件名" className="wrap strong title">{a.subject}</td>
+              <td data-label="内容" className="free">{a.summary}</td>
+              <td data-label="次の行動" className="wrap">{a.nextAction || '—'}</td>
+              <td data-label="担当">{a.staff}</td>
               <td className="actions">
                 <button className="link" onClick={() => openForm({ kind: 'activity', value: a })}>編集</button>
               </td>

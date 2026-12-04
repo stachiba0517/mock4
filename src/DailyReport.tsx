@@ -73,19 +73,19 @@ export default function DailyReport({ store }: { store: Store }) {
 
       <section>
         <h3>活動</h3>
-        <table className="table">
+        <table className="table cards">
           <thead>
             <tr><th>時刻</th><th>種類</th><th>顧客</th><th>件名</th><th>内容</th><th>次の行動</th><th></th></tr>
           </thead>
           <tbody>
             {myActivities.map(a => (
               <tr key={a.id}>
-                <td>{a.time}</td>
-                <td>{a.type}</td>
-                <td className="wrap">{customerName(a.customerId)}</td>
-                <td className="wrap strong">{a.subject}</td>
-                <td className="free">{a.summary}</td>
-                <td className="wrap">{a.nextAction || '—'}</td>
+                <td data-label="時刻">{a.time}</td>
+                <td data-label="種類">{a.type}</td>
+                <td data-label="顧客" className="wrap">{customerName(a.customerId)}</td>
+                <td data-label="件名" className="wrap strong title">{a.subject}</td>
+                <td data-label="内容" className="free">{a.summary}</td>
+                <td data-label="次の行動" className="wrap">{a.nextAction || '—'}</td>
                 <td className="actions"><button className="link" onClick={() => openForm({ kind: 'activity', value: a })}>編集</button></td>
               </tr>
             ))}
@@ -97,15 +97,15 @@ export default function DailyReport({ store }: { store: Store }) {
       <div className="two-col">
         <section>
           <h3>この日の予定</h3>
-          <table className="table">
+          <table className="table cards">
             <thead><tr><th>時間</th><th>種類</th><th>顧客・件名</th><th>状態</th></tr></thead>
             <tbody>
               {myEvents.map(e => (
                 <tr key={e.id}>
-                  <td>{e.start}〜{e.end}</td>
-                  <td>{e.type}</td>
-                  <td className="wrap">{e.customerId ? `${customerName(e.customerId)} ` : ''}{e.title}</td>
-                  <td>{e.status}</td>
+                  <td data-label="時間">{e.start}〜{e.end}</td>
+                  <td data-label="種類">{e.type}</td>
+                  <td data-label="顧客・件名" className="wrap title">{e.customerId ? `${customerName(e.customerId)} ` : ''}{e.title}</td>
+                  <td data-label="状態">{e.status}</td>
                 </tr>
               ))}
               {myEvents.length === 0 && <tr><td colSpan={4} className="empty">予定はありません</td></tr>}
@@ -114,15 +114,15 @@ export default function DailyReport({ store }: { store: Store }) {
         </section>
         <section>
           <h3>翌営業日の予定（{shortDate(next)} {weekdayOf(next)}）</h3>
-          <table className="table">
+          <table className="table cards">
             <thead><tr><th>時間</th><th>種類</th><th>顧客・件名</th><th>場所</th></tr></thead>
             <tbody>
               {nextEvents.map(e => (
                 <tr key={e.id}>
-                  <td>{e.start}〜{e.end}</td>
-                  <td>{e.type}</td>
-                  <td className="wrap">{e.customerId ? `${customerName(e.customerId)} ` : ''}{e.title}</td>
-                  <td className="wrap">{e.place || '—'}</td>
+                  <td data-label="時間">{e.start}〜{e.end}</td>
+                  <td data-label="種類">{e.type}</td>
+                  <td data-label="顧客・件名" className="wrap title">{e.customerId ? `${customerName(e.customerId)} ` : ''}{e.title}</td>
+                  <td data-label="場所" className="wrap">{e.place || '—'}</td>
                 </tr>
               ))}
               {nextEvents.length === 0 && <tr><td colSpan={4} className="empty">予定はありません</td></tr>}

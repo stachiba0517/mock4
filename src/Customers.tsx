@@ -47,7 +47,7 @@ export function CustomerList({ store, preset }: { store: Store; preset?: string 
         </div>
       </div>
 
-      <table className="table">
+      <table className="table cards">
         <thead>
           <tr>
             <th>会社名</th>
@@ -65,15 +65,15 @@ export function CustomerList({ store, preset }: { store: Store; preset?: string 
         <tbody>
           {rows.map(r => (
             <tr key={r.customer.id}>
-              <td className="wrap strong"><button className="link plain" onClick={() => go(`customers/${r.customer.id}`)}>{r.customer.name}</button></td>
-              <td>{r.customer.contact}</td>
-              <td>{r.customer.phone}</td>
-              <td><Pill label={r.customer.status} /></td>
-              <td>{r.customer.staff}</td>
-              <td>{r.lastContact || '—'}</td>
-              <td className={`num ${r.needsFollow ? 'minus strong' : ''}`}>{r.daysSince === null ? '—' : `${r.daysSince}日`}</td>
-              <td>{r.nextEvent ? `${shortDate(r.nextEvent.date)} ${r.nextEvent.type}` : '—'}</td>
-              <td className="num">{r.openAmount > 0 ? yen(r.openAmount) : '—'}</td>
+              <td data-label="会社名" className="wrap strong title"><button className="link plain" onClick={() => go(`customers/${r.customer.id}`)}>{r.customer.name}</button></td>
+              <td data-label="先方担当">{r.customer.contact}</td>
+              <td data-label="電話">{r.customer.phone}</td>
+              <td data-label="状態" className="badge"><Pill label={r.customer.status} /></td>
+              <td data-label="担当営業">{r.customer.staff}</td>
+              <td data-label="最終接触">{r.lastContact || '—'}</td>
+              <td data-label="経過" className={`num ${r.needsFollow ? 'minus strong' : ''}`}>{r.daysSince === null ? '—' : `${r.daysSince}日`}</td>
+              <td data-label="次の予定">{r.nextEvent ? `${shortDate(r.nextEvent.date)} ${r.nextEvent.type}` : '—'}</td>
+              <td data-label="商談中の金額" className="num">{r.openAmount > 0 ? yen(r.openAmount) : '—'}</td>
               <td className="actions">
                 <button className="link" onClick={() => openForm({ kind: 'activity', value: { customerId: r.customer.id, staff: r.customer.staff } })}>記録を追加</button>
                 <button className="link" onClick={() => openForm({ kind: 'customer', value: r.customer })}>編集</button>
@@ -149,21 +149,21 @@ export function CustomerDetail({ store, customer }: { store: Store; customer: Cu
           <h3>案件</h3>
           <button className="link" onClick={() => openForm({ kind: 'deal', value: { customerId: customer.id, staff: customer.staff } })}>案件を追加</button>
         </div>
-        <table className="table">
+        <table className="table cards">
           <thead>
             <tr><th>案件</th><th>商品</th><th>ステージ</th><th className="num">金額</th><th className="num">確度</th><th>完了予定・確定日</th><th>次の行動</th><th>担当</th><th></th></tr>
           </thead>
           <tbody>
             {myDeals.map(d => (
               <tr key={d.id}>
-                <td className="wrap strong">{d.title}</td>
-                <td>{d.product}</td>
-                <td><Pill label={d.stage} /></td>
-                <td className="num">{yen(d.amount)}</td>
-                <td className="num">{d.probability}%</td>
-                <td className={isOverdueDeal(d) ? 'minus strong' : ''}>{d.closeDate}{isOverdueDeal(d) && <> <Pill label="予定日超過" /></>}</td>
-                <td className="wrap">{d.nextAction || '—'}</td>
-                <td>{d.staff}</td>
+                <td data-label="案件" className="wrap strong title">{d.title}</td>
+                <td data-label="商品">{d.product}</td>
+                <td data-label="ステージ" className="badge"><Pill label={d.stage} /></td>
+                <td data-label="金額" className="num">{yen(d.amount)}</td>
+                <td data-label="確度" className="num">{d.probability}%</td>
+                <td data-label="完了予定・確定日" className={isOverdueDeal(d) ? 'minus strong' : ''}>{d.closeDate}{isOverdueDeal(d) && <> <Pill label="予定日超過" /></>}</td>
+                <td data-label="次の行動" className="wrap">{d.nextAction || '—'}</td>
+                <td data-label="担当">{d.staff}</td>
                 <td className="actions"><button className="link" onClick={() => openForm({ kind: 'deal', value: d })}>編集</button></td>
               </tr>
             ))}
@@ -178,14 +178,14 @@ export function CustomerDetail({ store, customer }: { store: Store; customer: Cu
             <h3>未完了のタスク</h3>
             <button className="link" onClick={() => openForm({ kind: 'task', value: { customerId: customer.id, staff: customer.staff } })}>タスクを追加</button>
           </div>
-          <table className="table">
+          <table className="table cards">
             <thead><tr><th>期限</th><th>タスク</th><th>担当</th><th></th></tr></thead>
             <tbody>
               {myTasks.map(t => (
                 <tr key={t.id}>
-                  <td className={isOverdueTask(t) ? 'minus strong' : ''}>{shortDate(t.dueDate)}{isOverdueTask(t) && `（${daysBetween(t.dueDate, BASE_DATE)}日超過）`}</td>
-                  <td className="wrap">{t.title}</td>
-                  <td>{t.staff}</td>
+                  <td data-label="期限" className={isOverdueTask(t) ? 'minus strong' : ''}>{shortDate(t.dueDate)}{isOverdueTask(t) && `（${daysBetween(t.dueDate, BASE_DATE)}日超過）`}</td>
+                  <td data-label="タスク" className="wrap title">{t.title}</td>
+                  <td data-label="担当">{t.staff}</td>
                   <td className="actions"><button className="link" onClick={() => completeTask(t.id)}>完了にする</button></td>
                 </tr>
               ))}
@@ -198,15 +198,15 @@ export function CustomerDetail({ store, customer }: { store: Store; customer: Cu
             <h3>今後の予定</h3>
             <button className="link" onClick={() => openForm({ kind: 'event', value: { customerId: customer.id, staff: customer.staff } })}>予定を追加</button>
           </div>
-          <table className="table">
+          <table className="table cards">
             <thead><tr><th>日時</th><th>種類</th><th>件名</th><th>担当</th></tr></thead>
             <tbody>
               {myEvents.map(e => (
                 <tr key={e.id}>
-                  <td>{shortDate(e.date)} {e.start}</td>
-                  <td>{e.type}</td>
-                  <td className="wrap">{e.title}</td>
-                  <td>{e.staff}</td>
+                  <td data-label="日時">{shortDate(e.date)} {e.start}</td>
+                  <td data-label="種類">{e.type}</td>
+                  <td data-label="件名" className="wrap title">{e.title}</td>
+                  <td data-label="担当">{e.staff}</td>
                 </tr>
               ))}
               {myEvents.length === 0 && <tr><td colSpan={4} className="empty">予定はありません</td></tr>}
@@ -217,19 +217,19 @@ export function CustomerDetail({ store, customer }: { store: Store; customer: Cu
 
       <section>
         <h3>活動履歴</h3>
-        <table className="table">
+        <table className="table cards">
           <thead>
             <tr><th>日時</th><th>種類</th><th>件名</th><th>内容</th><th>次の行動</th><th>担当</th><th></th></tr>
           </thead>
           <tbody>
             {myActivities.map(a => (
               <tr key={a.id}>
-                <td>{a.date} {a.time}</td>
-                <td>{a.type}</td>
-                <td className="wrap strong">{a.subject}</td>
-                <td className="free">{a.summary}</td>
-                <td className="wrap">{a.nextAction || '—'}</td>
-                <td>{a.staff}</td>
+                <td data-label="日時">{a.date} {a.time}</td>
+                <td data-label="種類">{a.type}</td>
+                <td data-label="件名" className="wrap strong title">{a.subject}</td>
+                <td data-label="内容" className="free">{a.summary}</td>
+                <td data-label="次の行動" className="wrap">{a.nextAction || '—'}</td>
+                <td data-label="担当">{a.staff}</td>
                 <td className="actions"><button className="link" onClick={() => openForm({ kind: 'activity', value: a })}>編集</button></td>
               </tr>
             ))}

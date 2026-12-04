@@ -122,7 +122,7 @@ export default function Deals({ store, preset }: { store: Store; preset?: string
           </div>
         </div>
       ) : (
-        <table className="table">
+        <table className="table cards">
           <thead>
             <tr>
               <th>完了予定・確定日</th>
@@ -139,16 +139,16 @@ export default function Deals({ store, preset }: { store: Store; preset?: string
           <tbody>
             {rows.map(d => (
               <tr key={d.id}>
-                <td className={isOverdueDeal(d) ? 'minus strong' : ''}>
+                <td data-label="完了予定・確定日" className={isOverdueDeal(d) ? 'minus strong' : ''}>
                   {d.closeDate}{isOverdueDeal(d) && `（${daysBetween(d.closeDate, BASE_DATE)}日超過）`}
                 </td>
-                <td className="wrap"><button className="link plain" onClick={() => go(`customers/${d.customerId}`)}>{customerName(d.customerId)}</button></td>
-                <td className="wrap strong">{d.title}</td>
-                <td><Pill label={d.stage} /></td>
-                <td className="num">{yen(d.amount)}</td>
-                <td className="num">{d.probability}%</td>
-                <td className="wrap">{d.nextAction || '—'}</td>
-                <td>{d.staff}</td>
+                <td data-label="顧客" className="wrap"><button className="link plain" onClick={() => go(`customers/${d.customerId}`)}>{customerName(d.customerId)}</button></td>
+                <td data-label="案件" className="wrap strong title">{d.title}</td>
+                <td data-label="ステージ" className="badge"><Pill label={d.stage} /></td>
+                <td data-label="金額" className="num">{yen(d.amount)}</td>
+                <td data-label="確度" className="num">{d.probability}%</td>
+                <td data-label="次の行動" className="wrap">{d.nextAction || '—'}</td>
+                <td data-label="担当">{d.staff}</td>
                 <td className="actions">
                   <button className="link" onClick={() => openForm({ kind: 'deal', value: d })}>編集</button>
                 </td>
@@ -160,9 +160,9 @@ export default function Deals({ store, preset }: { store: Store; preset?: string
           </tbody>
           <tfoot>
             <tr>
-              <td colSpan={4}>合計 {rows.length} 件</td>
-              <td className="num">{yen(rows.reduce((s, d) => s + d.amount, 0))}</td>
-              <td colSpan={4}></td>
+              <td colSpan={4} className="title">合計 {rows.length} 件</td>
+              <td data-label="金額" className="num">{yen(rows.reduce((s, d) => s + d.amount, 0))}</td>
+              <td colSpan={4} className="blank"></td>
             </tr>
           </tfoot>
         </table>

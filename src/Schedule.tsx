@@ -60,21 +60,21 @@ export default function Schedule({ store }: { store: Store }) {
 
       {view === 'list' ? (
         <>
-          <table className="table">
+          <table className="table cards">
             <thead>
               <tr><th>日付</th><th>時間</th><th>種類</th><th>顧客</th><th>件名</th><th>場所</th><th>担当</th><th>状態</th><th></th></tr>
             </thead>
             <tbody>
               {inMonth.map(e => (
                 <tr key={e.id} className={e.status === '中止' ? 'muted' : ''}>
-                  <td className={e.date === BASE_DATE ? 'strong' : ''}>{shortDate(e.date)}（{weekdayOf(e.date)}）</td>
-                  <td>{e.start}〜{e.end}</td>
-                  <td>{e.type}</td>
-                  <td className="wrap">{e.customerId ? customerName(e.customerId) : '—'}</td>
-                  <td className="wrap">{e.title}</td>
-                  <td className="wrap">{e.place || '—'}</td>
-                  <td>{e.staff}</td>
-                  <td><Pill label={e.status} /></td>
+                  <td data-label="日付" className={e.date === BASE_DATE ? 'strong' : ''}>{shortDate(e.date)}（{weekdayOf(e.date)}）</td>
+                  <td data-label="時間">{e.start}〜{e.end}</td>
+                  <td data-label="種類">{e.type}</td>
+                  <td data-label="顧客" className="wrap">{e.customerId ? customerName(e.customerId) : '—'}</td>
+                  <td data-label="件名" className="wrap title">{e.title}</td>
+                  <td data-label="場所" className="wrap">{e.place || '—'}</td>
+                  <td data-label="担当">{e.staff}</td>
+                  <td data-label="状態" className="badge"><Pill label={e.status} /></td>
                   <td className="actions"><button className="link" onClick={() => openForm({ kind: 'event', value: e })}>編集</button></td>
                 </tr>
               ))}
